@@ -5,6 +5,65 @@ import ProblemAnalysis from "./ProblemAnalysis";
 
 function App() {
 const [page, setPage] = useState("home");
+const [name, setName] = useState("");
+const [age, setAge] = useState("");
+const [education, setEducation] = useState("");
+const [job, setJob] = useState("");
+
+const userData = {
+name,
+age,
+education,
+job,
+};
+
+function goNextFromRegister() {
+const textOnly = /^[A-Za-zก-๙\s]+$/;
+
+if (name.trim() === "") {
+alert("กรุณากรอกชื่อ");
+return;
+}
+
+if (!textOnly.test(name)) {
+alert("ชื่อต้องเป็นตัวอักษรเท่านั้น");
+return;
+}
+
+if (age.trim() === "") {
+alert("กรุณากรอกอายุ");
+return;
+}
+
+if (!/^\d+$/.test(age)) {
+alert("อายุต้องเป็นตัวเลข");
+return;
+}
+
+if (Number(age) < 9 || Number(age) > 100) {
+alert("อายุต้องอยู่ระหว่าง 9 - 100 ปี");
+return;
+}
+
+if (education === "") {
+alert("กรุณาเลือกระดับการศึกษา");
+return;
+}
+
+if (education === "อาชีพ") {
+if (job.trim() === "") {
+alert("กรุณากรอกอาชีพ");
+return;
+}
+
+if (!textOnly.test(job)) {
+alert("อาชีพต้องเป็นตัวอักษรเท่านั้น");
+return;
+}
+}
+
+setPage("tutorialChoice");
+}
 
 return (
 <div style={styles.page}>
@@ -21,10 +80,46 @@ return (
 {page === "register" && (
 <div style={styles.card}>
 <h1>สมัคร / เริ่มต้น</h1>
-<input style={styles.input} placeholder="ชื่อผู้ใช้" />
-<input style={styles.input} placeholder="อายุ" />
-<input style={styles.input} placeholder="ระดับชั้น / อาชีพ" />
-<button style={styles.button} onClick={() => setPage("tutorialChoice")}>
+
+<input
+style={styles.input}
+placeholder="ชื่อ"
+value={name}
+onChange={(e) => setName(e.target.value)}
+/>
+
+<input
+style={styles.input}
+placeholder="อายุ"
+value={age}
+onChange={(e) => setAge(e.target.value)}
+/>
+
+<select
+style={styles.input}
+value={education}
+onChange={(e) => {
+setEducation(e.target.value);
+if (e.target.value !== "อาชีพ") setJob("");
+}}
+>
+<option value="">เลือกระดับการศึกษา</option>
+<option value="ป.4-6">ป.4-6</option>
+<option value="ม.1-3">ม.1-3</option>
+<option value="ม.4-6">ม.4-6</option>
+<option value="อาชีพ">อาชีพ</option>
+</select>
+
+{education === "อาชีพ" && (
+<input
+style={styles.input}
+placeholder="กรอกอาชีพ"
+value={job}
+onChange={(e) => setJob(e.target.value)}
+/>
+)}
+
+<button style={styles.button} onClick={goNextFromRegister}>
 ถัดไป
 </button>
 </div>
@@ -46,9 +141,10 @@ return (
 <div style={styles.card}>
 <h1>วิธีใช้งาน</h1>
 <p>1. เลือกฟีเจอร์ที่ต้องการ</p>
-<p>2. กรอกข้อมูล / ปัญหา / เป้าหมาย</p>
-<p>3. ให้ AI วิเคราะห์หรือวางแผน</p>
-<p>4. ดูผลลัพธ์และ LifeMap</p>
+<p>2. กรอกข้อมูลหรือเป้าหมาย</p>
+<p>3. ให้ AI วิเคราะห์</p>
+<p>4. ดูผลลัพธ์และแผนที่เหมาะสม</p>
+
 <button style={styles.button} onClick={() => setPage("menu")}>
 เข้าใช้งาน
 </button>
@@ -80,15 +176,15 @@ AI Planner
 )}
 
 {page === "goalpath" && (
-<GoalPath goHome={() => setPage("menu")} />
+<GoalPath goHome={() => setPage("menu")} userData={userData} />
 )}
 
 {page === "problem" && (
-<ProblemAnalysis goHome={() => setPage("menu")} />
+<ProblemAnalysis goHome={() => setPage("menu")} userData={userData} />
 )}
 
 {page === "planner" && (
-<Planner goHome={() => setPage("menu")} />
+<Planner goHome={() => setPage("menu")} userData={userData} />
 )}
 </div>
 );
@@ -101,8 +197,8 @@ background: "#eef2ff",
 display: "flex",
 justifyContent: "center",
 alignItems: "center",
-fontFamily: "Arial",
 padding: "20px",
+fontFamily: "Arial",
 },
 card: {
 width: "90%",

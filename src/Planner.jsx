@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-function Planner({ goHome }) {
+function Planner({ goHome, userData }) {
 const [goal, setGoal] = useState("");
 const [result, setResult] = useState("");
 
@@ -23,6 +23,12 @@ text.includes("โปรแกรม")
 plan = `
 AI Planner
 
+ข้อมูลผู้ใช้:
+ชื่อ: ${userData.name}
+อายุ: ${userData.age}
+ระดับ: ${userData.education}
+${userData.job ? `อาชีพ: ${userData.job}` : ""}
+
 เป้าหมาย:
 Computer Engineer / Software Engineer
 
@@ -42,7 +48,6 @@ Computer Engineer / Software Engineer
 • เตรียมสอบ TGAT / TPAT3
 • เลือกคณะเป้าหมาย เช่น วิศวกรรมคอมพิวเตอร์ / วิทยาการคอมพิวเตอร์
 • ทำ Project จริง
-• ฝึกงานหรือทำงาน Freelance เบื้องต้น
 
 สิ่งที่ควรเริ่มวันนี้:
 1. ติดตั้ง VS Code
@@ -56,6 +61,11 @@ text.includes("doctor")
 ) {
 plan = `
 AI Planner
+
+ข้อมูลผู้ใช้:
+ชื่อ: ${userData.name}
+อายุ: ${userData.age}
+ระดับ: ${userData.education}
 
 เป้าหมาย:
 แพทย์ / สายสุขภาพ
@@ -73,80 +83,16 @@ AI Planner
 แผนระยะยาว: 1-3 ปี
 • เตรียมสอบเข้าคณะแพทยศาสตร์
 • สร้าง Portfolio ด้านวิชาการและจิตอาสา
-• ฝึกวินัยและความรับผิดชอบสูง
-
-สิ่งที่ควรเริ่มวันนี้:
-1. อ่านชีววิทยา 30 นาที
-2. ทำสรุป 1 บท
-3. วางตารางอ่านหนังสือ 7 วัน
-`;
-} else if (
-text.includes("ธุรกิจ") ||
-text.includes("business") ||
-text.includes("ขาย") ||
-text.includes("ร้าน")
-) {
-plan = `
-AI Planner
-
-เป้าหมาย:
-ธุรกิจ / ผู้ประกอบการ
-
-แผนระยะสั้น: 1-3 เดือน
-• ศึกษาพื้นฐานการตลาด
-• เรียนรู้เรื่องต้นทุน กำไร และการตั้งราคา
-• วิเคราะห์กลุ่มลูกค้าเป้าหมาย
-
-แผนระยะกลาง: 6-12 เดือน
-• ทดลองขายสินค้าขนาดเล็ก
-• ทำเพจหรือช่องทางออนไลน์
-• เก็บ Feedback จากลูกค้า
-
-แผนระยะยาว: 1-3 ปี
-• สร้างแบรนด์
-• วางระบบบัญชี
-• ขยายสินค้าและบริการ
-
-สิ่งที่ควรเริ่มวันนี้:
-1. เขียนไอเดียธุรกิจ 3 อย่าง
-2. คำนวณต้นทุนคร่าว ๆ
-3. สำรวจคู่แข่ง 5 ราย
-`;
-} else if (
-text.includes("ลดน้ำหนัก") ||
-text.includes("สุขภาพ") ||
-text.includes("ออกกำลังกาย") ||
-text.includes("weight")
-) {
-plan = `
-AI Planner
-
-เป้าหมาย:
-สุขภาพ / ลดน้ำหนัก / ออกกำลังกาย
-
-แผนระยะสั้น: 1-3 เดือน
-• จดบันทึกอาหารที่กิน
-• เดินวันละ 20-30 นาที
-• ลดน้ำหวานและของทอด
-
-แผนระยะกลาง: 6-12 เดือน
-• เพิ่มการออกกำลังกายแบบเวทเทรนนิ่ง
-• ตั้งเป้าหมายรายเดือน
-• ติดตามน้ำหนักและรอบเอว
-
-แผนระยะยาว: 1-3 ปี
-• สร้างพฤติกรรมสุขภาพถาวร
-• ตรวจสุขภาพประจำปี
-• รักษาน้ำหนักให้อยู่ในเกณฑ์เหมาะสม
-
-สิ่งที่ควรเริ่มวันนี้:
-1. ดื่มน้ำเปล่าแทนน้ำหวาน
-2. เดิน 20 นาที
-3. เขียนน้ำหนักเริ่มต้น
 `;
 } else {
 plan = `
 AI Planner
+
+ข้อมูลผู้ใช้:
+ชื่อ: ${userData.name}
+อายุ: ${userData.age}
+ระดับ: ${userData.education}
+${userData.job ? `อาชีพ: ${userData.job}` : ""}
 
 เป้าหมาย:
 ${goal}
@@ -163,7 +109,6 @@ ${goal}
 
 แผนระยะยาว: 1-3 ปี
 • สร้าง Portfolio หรือหลักฐานความก้าวหน้า
-• เข้าร่วมกิจกรรม การแข่งขัน หรือการฝึกงาน
 • เตรียมสมัครเรียน สมัครงาน หรือเริ่มต้นเส้นทางตามเป้าหมาย
 
 สิ่งที่ควรเริ่มวันนี้:
@@ -183,6 +128,20 @@ return (
 <button style={styles.secondaryButton} onClick={goHome}>
 ← กลับเมนู
 </button>
+
+<div style={styles.userBox}>
+<strong>ผู้ใช้:</strong> {userData.name}
+<br />
+<strong>อายุ:</strong> {userData.age}
+<br />
+<strong>ระดับ:</strong> {userData.education}
+{userData.job && (
+<>
+<br />
+<strong>อาชีพ:</strong> {userData.job}
+</>
+)}
+</div>
 
 <p>พิมพ์เป้าหมายที่ต้องการให้ AI วางแผน</p>
 
@@ -213,6 +172,14 @@ padding: "30px",
 borderRadius: "20px",
 boxShadow: "0 10px 30px rgba(0,0,0,0.15)",
 textAlign: "center",
+},
+userBox: {
+background: "#eef2ff",
+padding: "12px",
+borderRadius: "12px",
+margin: "15px auto",
+textAlign: "left",
+width: "90%",
 },
 textarea: {
 width: "90%",

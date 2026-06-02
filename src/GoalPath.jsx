@@ -59,7 +59,7 @@ questions: [
 },
 ];
 
-function GoalPath({ goHome }) {
+function GoalPath({ goHome, userData }) {
 const totalQuestions = sections.reduce(
 (sum, section) => sum + section.questions.length,
 0
@@ -74,11 +74,9 @@ const progress = ((step + 1) / sections.length) * 100;
 
 function getQuestionIndex(sectionIndex, questionIndex) {
 let index = 0;
-
 for (let i = 0; i < sectionIndex; i++) {
 index += sections[i].questions.length;
 }
-
 return index + questionIndex;
 }
 
@@ -107,6 +105,12 @@ percent = 78;
 
 setResult(`
 ผลวิเคราะห์ GoalPath AI
+
+ข้อมูลผู้ใช้:
+ชื่อ: ${userData.name}
+อายุ: ${userData.age}
+ระดับ: ${userData.education}
+${userData.job ? `อาชีพ: ${userData.job}` : ""}
 
 อาชีพ / เส้นทางที่เหมาะสม:
 1. ${career} (${percent}%)
@@ -142,10 +146,6 @@ LifeMap เบื้องต้น:
 `);
 }
 
-function resetResult() {
-setResult("");
-}
-
 return (
 <div style={styles.card}>
 <h1>GoalPath AI</h1>
@@ -155,6 +155,20 @@ return (
 </button>
 
 <p>เหมาะสำหรับนักเรียนประถม - มัธยม</p>
+
+<div style={styles.userBox}>
+<strong>ผู้ใช้:</strong> {userData.name}
+<br />
+<strong>อายุ:</strong> {userData.age}
+<br />
+<strong>ระดับ:</strong> {userData.education}
+{userData.job && (
+<>
+<br />
+<strong>อาชีพ:</strong> {userData.job}
+</>
+)}
+</div>
 
 {!result && (
 <>
@@ -225,8 +239,7 @@ onClick={() => setStep(step - 1)}
 {result && (
 <>
 <pre style={styles.result}>{result}</pre>
-
-<button style={styles.button} onClick={resetResult}>
+<button style={styles.button} onClick={() => setResult("")}>
 กลับไปแก้คำตอบ
 </button>
 </>
@@ -244,6 +257,14 @@ padding: "30px",
 borderRadius: "20px",
 boxShadow: "0 10px 30px rgba(0,0,0,0.15)",
 textAlign: "center",
+},
+userBox: {
+background: "#eef2ff",
+padding: "12px",
+borderRadius: "12px",
+margin: "15px auto",
+textAlign: "left",
+width: "90%",
 },
 progressContainer: {
 width: "90%",

@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-function ProblemAnalysis({ goHome }) {
+function ProblemAnalysis({ goHome, userData }) {
 const [problem, setProblem] = useState("");
 const [result, setResult] = useState("");
 
@@ -12,6 +12,12 @@ return;
 
 setResult(`
 Problem Analysis AI
+
+ข้อมูลผู้ใช้:
+ชื่อ: ${userData.name}
+อายุ: ${userData.age}
+ระดับ: ${userData.education}
+${userData.job ? `อาชีพ: ${userData.job}` : ""}
 
 ปัญหา:
 ${problem}
@@ -48,6 +54,20 @@ return (
 ← กลับเมนู
 </button>
 
+<div style={styles.userBox}>
+<strong>ผู้ใช้:</strong> {userData.name}
+<br />
+<strong>อายุ:</strong> {userData.age}
+<br />
+<strong>ระดับ:</strong> {userData.education}
+{userData.job && (
+<>
+<br />
+<strong>อาชีพ:</strong> {userData.job}
+</>
+)}
+</div>
+
 <p>พิมพ์ปัญหาที่ต้องการให้ AI วิเคราะห์</p>
 
 <textarea
@@ -77,6 +97,14 @@ padding: "30px",
 borderRadius: "20px",
 boxShadow: "0 10px 30px rgba(0,0,0,0.15)",
 textAlign: "center",
+},
+userBox: {
+background: "#eef2ff",
+padding: "12px",
+borderRadius: "12px",
+margin: "15px auto",
+textAlign: "left",
+width: "90%",
 },
 textarea: {
 width: "90%",
