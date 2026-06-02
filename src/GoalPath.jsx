@@ -1,8 +1,9 @@
+import html2pdf from "html2pdf.js";
 import { useState } from "react";
 
 const sections = [
 {
-title: "Step 1/5: ความสนใจ",
+title: "Step 1/8: ความสนใจด้านเทคโนโลยี",
 questions: [
 "ฉันชอบคอมพิวเตอร์",
 "ฉันชอบเขียนโปรแกรม",
@@ -15,7 +16,7 @@ questions: [
 ],
 },
 {
-title: "Step 2/5: RIASEC",
+title: "Step 2/8: RIASEC",
 questions: [
 "ฉันชอบซ่อมหรือประกอบอุปกรณ์",
 "ฉันชอบวิเคราะห์ปัญหา",
@@ -28,38 +29,91 @@ questions: [
 ],
 },
 {
-title: "Step 3/5: รูปแบบการทำงาน",
+title: "Step 3/8: รูปแบบการเรียนรู้",
+questions: [
+"ฉันชอบเรียนรู้สิ่งใหม่ด้วยตัวเอง",
+"ฉันชอบค้นคว้าข้อมูลนอกห้องเรียน",
+"ฉันชอบแก้โจทย์ยาก",
+"ฉันชอบวิเคราะห์ข้อมูล",
+"ฉันชอบทดลองและพิสูจน์",
+"ฉันชอบวิชาเทคโนโลยี",
+"ฉันชอบการเรียนแบบลงมือทำ",
+"ฉันชอบแข่งขันทางวิชาการ",
+],
+},
+{
+title: "Step 4/8: บุคลิกภาพ",
+questions: [
+"ฉันกล้าตัดสินใจ",
+"ฉันชอบเป็นผู้นำ",
+"ฉันชอบทำงานเป็นทีม",
+"ฉันรับฟังความคิดเห็นของผู้อื่น",
+"ฉันสามารถปรับตัวได้ดี",
+"ฉันมีความรับผิดชอบ",
+"ฉันทำงานจนเสร็จตามเป้าหมาย",
+"ฉันชอบวางแผนก่อนลงมือทำ",
+],
+},
+{
+title: "Step 5/8: รูปแบบการทำงาน",
 questions: [
 "ฉันชอบทำงานคนเดียว",
 "ฉันชอบทำงานเป็นทีม",
 "ฉันชอบความมั่นคง",
 "ฉันชอบความท้าทาย",
 "ฉันชอบทำงานอิสระ",
+"ฉันชอบทำงานภายใต้แรงกดดัน",
+"ฉันชอบแก้ปัญหาเฉพาะหน้า",
+"ฉันชอบเรียนรู้ตลอดเวลา",
 ],
 },
 {
-title: "Step 4/5: จุดแข็ง",
+title: "Step 6/8: จุดแข็ง",
 questions: [
 "ฉันเก่งคณิตศาสตร์",
 "ฉันเก่งการสื่อสาร",
 "ฉันเก่งการคิดวิเคราะห์",
 "ฉันเก่งการแก้ปัญหา",
 "ฉันเก่งการใช้เทคโนโลยี",
+"ฉันเก่งการนำเสนอ",
+"ฉันเก่งการบริหารเวลา",
+"ฉันเก่งการทำงานร่วมกับผู้อื่น",
 ],
 },
 {
-title: "Step 5/5: เป้าหมาย",
+title: "Step 7/8: เป้าหมายชีวิต",
 questions: [
 "ฉันอยากเข้ามหาวิทยาลัย",
 "ฉันสนใจสายอาชีพ",
 "ฉันอยากทำธุรกิจส่วนตัว",
 "ฉันอยากทำงานด้านเทคโนโลยี",
 "ฉันอยากทำงานต่างประเทศ",
+"ฉันอยากมีรายได้สูง",
+"ฉันอยากสร้างนวัตกรรมใหม่",
+"ฉันอยากช่วยเหลือสังคม",
+],
+},
+{
+title: "Step 8/8: ทักษะอนาคต",
+questions: [
+"ฉันใช้คอมพิวเตอร์ได้ดี",
+"ฉันเรียนรู้โปรแกรมใหม่ได้เร็ว",
+"ฉันสื่อสารได้ดี",
+"ฉันคิดอย่างเป็นระบบ",
+"ฉันชอบทำโครงการระยะยาว",
+"ฉันสามารถเรียนรู้จากความผิดพลาดได้",
+"ฉันสนใจเทคโนโลยีใหม่",
+"ฉันชอบสร้างผลงานของตัวเอง",
 ],
 },
 ];
 
-function GoalPath({ goHome, userData }) {
+function GoalPath({ 
+    goHome, 
+    userData,
+setRecommendedCareer,
+goPlanner,
+ }) {
 const totalQuestions = sections.reduce(
 (sum, section) => sum + section.questions.length,
 0
@@ -68,15 +122,20 @@ const totalQuestions = sections.reduce(
 const [step, setStep] = useState(0);
 const [answers, setAnswers] = useState(Array(totalQuestions).fill(3));
 const [result, setResult] = useState("");
+const [careerResult, setCareerResult] = useState("");
+const [careerPercent, setCareerPercent] = useState(0);
+const [topCareers, setTopCareers] = useState([]);
 
 const currentSection = sections[step];
 const progress = ((step + 1) / sections.length) * 100;
 
 function getQuestionIndex(sectionIndex, questionIndex) {
 let index = 0;
+
 for (let i = 0; i < sectionIndex; i++) {
 index += sections[i].questions.length;
 }
+
 return index + questionIndex;
 }
 
@@ -85,23 +144,65 @@ const newAnswers = [...answers];
 newAnswers[index] = Number(value);
 setAnswers(newAnswers);
 }
-
-function analyze() {
+ function downloadPDF() {
+    const element = document.getElementById("goalpath-report");
+    html2pdf()
+    .from(element)
+    .save("goalpath_Report.pdf");
+    }
+    
+function analyze()  {
 const score = answers.reduce((sum, value) => sum + value, 0);
 
 let career = "Technology Related Career";
 let percent = 75;
 
-if (score >= 110) {
+let topCareers = [
+{ name: "Technology Related Career", percent: 75 },
+{ name: "Software Engineer", percent: 72 },
+{ name: "Data Scientist", percent: 68 },
+];
+
+if (score >= 250) {
 career = "Computer Engineer";
 percent = 92;
-} else if (score >= 90) {
+
+topCareers = [
+{ name: "Computer Engineer", percent: 92 },
+{ name: "Software Engineer", percent: 88 },
+{ name: "Data Scientist", percent: 82 },
+];
+}
+else if (score >= 210) {
 career = "Software Engineer";
 percent = 86;
-} else if (score >= 70) {
+
+topCareers = [
+{ name: "Software Engineer", percent: 86 },
+{ name: "Computer Engineer", percent: 84 },
+{ name: "Data Scientist", percent: 79 },
+];
+}
+else if (score >= 170) {
 career = "Digital Technology";
 percent = 78;
+
+topCareers = [
+{ name: "Digital Technology", percent: 78 },
+{ name: "Software Engineer", percent: 75 },
+{ name: "UX/UI Designer", percent: 70 },
+];
 }
+
+setCareerResult(career);
+setCareerPercent(percent);
+setTopCareers(topCareers);
+if (typeof setRecommendedCareer === "function") {
+    setRecommendedCareer(career);
+}
+localStorage.setItem("goalpathCareer", career);
+localStorage.setItem("goalpathPercent", percent);
+localStorage.setItem("goalpathScore", score);
 
 setResult(`
 ผลวิเคราะห์ GoalPath AI
@@ -112,6 +213,8 @@ setResult(`
 ระดับ: ${userData.education}
 ${userData.job ? `อาชีพ: ${userData.job}` : ""}
 
+คะแนนรวม: ${score} / ${totalQuestions * 5}
+
 อาชีพ / เส้นทางที่เหมาะสม:
 1. ${career} (${percent}%)
 2. Software Engineer
@@ -121,11 +224,13 @@ ${userData.job ? `อาชีพ: ${userData.job}` : ""}
 - สนใจเทคโนโลยี
 - มีแนวโน้มชอบการแก้ปัญหา
 - เหมาะกับการเรียนรู้แบบลงมือทำ
+- มีศักยภาพด้านการคิดวิเคราะห์
 
 จุดที่ควรพัฒนา:
 - ฝึกทำ Project จริง
 - ฝึกการสื่อสาร
 - สะสมผลงานลง Portfolio
+- ฝึกวางแผนระยะยาว
 
 LifeMap เบื้องต้น:
 
@@ -169,6 +274,7 @@ return (
 </>
 )}
 </div>
+
 
 {!result && (
 <>
@@ -238,10 +344,77 @@ onClick={() => setStep(step - 1)}
 
 {result && (
 <>
+<div id="goalpath-report">
+<div style={styles.dashboard}>
+<h2>🎯 ผลวิเคราะห์อาชีพ</h2>
+<div style={styles.matchBox}>
+<h3>Career Match</h3>
+
+<div style={styles.matchPercent}>
+{careerPercent}%
+</div>
+
+<div style={styles.progressOuter}>
+<div
+style={{
+...styles.progressInner,
+width: `${careerPercent}%`,
+}}
+/>
+</div>
+<div style={styles.rankBox}>
+<h3>🏆 Top Career Match</h3>
+
+{topCareers.map((item, index) => (
+<div key={index} style={styles.rankItem}>
+<span>
+#{index + 1} {item.name}
+</span>
+
+<strong>{item.percent}%</strong>
+</div>
+))}
+</div>
+
+<p>{careerResult}</p>
+</div>
+
+
+<div style={styles.infoBox}>
+<h3>⭐ จุดแข็ง</h3>
+<ul>
+<li>สนใจเทคโนโลยี</li>
+<li>มีแนวโน้มชอบการแก้ปัญหา</li>
+<li>เหมาะกับการเรียนรู้แบบลงมือทำ</li>
+<li>มีศักยภาพด้านการคิดวิเคราะห์</li>
+</ul>
+</div>
+
+<div style={styles.infoBox}>
+<h3>📈 จุดที่ควรพัฒนา</h3>
+<ul>
+<li>ฝึกทำ Project จริง</li>
+<li>ฝึกการสื่อสาร</li>
+<li>สะสมผลงานลง Portfolio</li>
+<li>ฝึกวางแผนระยะยาว</li>
+</ul>
+</div>
+
 <pre style={styles.result}>{result}</pre>
+</div>
+</div>
+
 <button style={styles.button} onClick={() => setResult("")}>
 กลับไปแก้คำตอบ
 </button>
+<button style={styles.button} onClick={goPlanner}>
+    สร้างแผนต่อใน Ai Planner
+</button>
+<button
+ style={styles.button}
+  onClick={downloadPDF}
+  > ดาวน์โหลด PDF
+  </button>
 </>
 )}
 </div>
@@ -249,6 +422,49 @@ onClick={() => setStep(step - 1)}
 }
 
 const styles = {
+    rankBox: {
+background: "#f8fafc",
+padding: "15px",
+borderRadius: "12px",
+marginBottom: "20px",
+},
+
+rankItem: {
+display: "flex",
+justifyContent: "space-between",
+padding: "10px 0",
+borderBottom: "1px solid #ddd",
+},
+
+    matchBox: {
+background: "#eef2ff",
+padding: "20px",
+borderRadius: "15px",
+marginBottom: "20px",
+textAlign: "center",
+},
+
+matchPercent: {
+fontSize: "48px",
+fontWeight: "bold",
+color: "#4f46e5",
+},
+
+progressOuter: {
+width: "100%",
+height: "20px",
+background: "#dbeafe",
+borderRadius: "999px",
+overflow: "hidden",
+marginTop: "10px",
+marginBottom: "10px",
+},
+
+progressInner: {
+height: "100%",
+background: "#4f46e5",
+},
+
 card: {
 width: "90%",
 maxWidth: "850px",
@@ -289,6 +505,23 @@ textAlign: "left",
 select: {
 padding: "8px",
 borderRadius: "8px",
+},
+dashboard: {
+textAlign: "left",
+marginTop: "20px",
+},
+careerCard: {
+background: "#eef2ff",
+padding: "20px",
+borderRadius: "15px",
+textAlign: "center",
+marginBottom: "20px",
+},
+infoBox: {
+background: "#f8fafc",
+padding: "15px",
+borderRadius: "12px",
+marginBottom: "15px",
 },
 button: {
 margin: "12px",

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import html2pdf from "html2pdf.js";
 import GoalPath from "./GoalPath";
 import Planner from "./Planner";
 import ProblemAnalysis from "./ProblemAnalysis";
@@ -9,6 +10,7 @@ const [name, setName] = useState("");
 const [age, setAge] = useState("");
 const [education, setEducation] = useState("");
 const [job, setJob] = useState("");
+const [recommendedCareer, setRecommendedCareer] = useState("");
 
 const userData = {
 name,
@@ -176,7 +178,12 @@ AI Planner
 )}
 
 {page === "goalpath" && (
-<GoalPath goHome={() => setPage("menu")} userData={userData} />
+<GoalPath
+goHome={() => setPage("menu")}
+userData={userData}
+setRecommendedCareer={setRecommendedCareer}
+goPlanner={() => setPage("planner")}
+/>
 )}
 
 {page === "problem" && (
@@ -184,7 +191,11 @@ AI Planner
 )}
 
 {page === "planner" && (
-<Planner goHome={() => setPage("menu")} userData={userData} />
+<Planner
+goHome={() => setPage("menu")}
+userData={userData}
+recommendedCareer={recommendedCareer}
+/>
 )}
 </div>
 );

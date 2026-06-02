@@ -1,7 +1,17 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-function Planner({ goHome, userData }) {
-const [goal, setGoal] = useState("");
+function Planner({ goHome, userData, recommendedCareer }) {
+const [goal, setGoal] = useState(
+    recommendedCareer ||
+    localStorage.getItem("goalpathCareer")||
+     ""
+    );
+
+useEffect(() => {
+    if (recommendedCareer) {
+    setGoal(recommendedCareer);
+    }
+}, [recommendedCareer]);
 const [result, setResult] = useState("");
 
 function createPlan() {
@@ -18,7 +28,8 @@ if (
 text.includes("computer") ||
 text.includes("คอม") ||
 text.includes("วิศวะคอม") ||
-text.includes("โปรแกรม")
+text.includes("โปรแกรม") ||
+text.includes("digital technology")
 ) {
 plan = `
 AI Planner
@@ -143,6 +154,12 @@ return (
 )}
 </div>
 
+{recommendedCareer && (
+<div style={styles.recommendBox}>
+เป้าหมายที่ส่งมาจาก GoalPath: {recommendedCareer}
+</div>
+)}
+
 <p>พิมพ์เป้าหมายที่ต้องการให้ AI วางแผน</p>
 
 <textarea
@@ -164,6 +181,17 @@ onChange={(e) => setGoal(e.target.value)}
 }
 
 const styles = {
+
+    recommendBox: {
+width: "90%",
+margin: "15px auto",
+padding: "12px",
+borderRadius: "12px",
+background: "#dcfce7",
+color: "#166534",
+fontWeight: "bold",
+},
+
 card: {
 width: "90%",
 maxWidth: "850px",
@@ -173,6 +201,7 @@ borderRadius: "20px",
 boxShadow: "0 10px 30px rgba(0,0,0,0.15)",
 textAlign: "center",
 },
+
 userBox: {
 background: "#eef2ff",
 padding: "12px",
@@ -181,6 +210,7 @@ margin: "15px auto",
 textAlign: "left",
 width: "90%",
 },
+
 textarea: {
 width: "90%",
 height: "160px",
@@ -189,6 +219,7 @@ borderRadius: "10px",
 border: "1px solid #ccc",
 fontSize: "16px",
 },
+
 button: {
 margin: "12px",
 padding: "12px 25px",
@@ -199,6 +230,7 @@ color: "white",
 fontSize: "16px",
 cursor: "pointer",
 },
+
 secondaryButton: {
 margin: "12px",
 padding: "12px 25px",
@@ -209,6 +241,7 @@ color: "white",
 fontSize: "16px",
 cursor: "pointer",
 },
+
 result: {
 textAlign: "left",
 background: "#f8fafc",
@@ -218,6 +251,7 @@ borderRadius: "12px",
 whiteSpace: "pre-wrap",
 fontSize: "16px",
 },
+
 };
 
 export default Planner;
