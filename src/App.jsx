@@ -1,5 +1,4 @@
 import { useState } from "react";
-import html2pdf from "html2pdf.js";
 import GoalPath from "./GoalPath";
 import Planner from "./Planner";
 import ProblemAnalysis from "./ProblemAnalysis";
@@ -18,6 +17,11 @@ age,
 education,
 job,
 };
+
+function goMenu() {
+setRecommendedCareer("");
+setPage("menu");
+}
 
 function goNextFromRegister() {
 const textOnly = /^[A-Za-zก-๙\s]+$/;
@@ -179,7 +183,7 @@ AI Planner
 
 {page === "goalpath" && (
 <GoalPath
-goHome={() => setPage("menu")}
+goHome={goMenu}
 userData={userData}
 setRecommendedCareer={setRecommendedCareer}
 goPlanner={() => setPage("planner")}
@@ -187,12 +191,12 @@ goPlanner={() => setPage("planner")}
 )}
 
 {page === "problem" && (
-<ProblemAnalysis goHome={() => setPage("menu")} userData={userData} />
+<ProblemAnalysis goHome={goMenu} userData={userData} />
 )}
 
 {page === "planner" && (
 <Planner
-goHome={() => setPage("menu")}
+goHome={goMenu}
 userData={userData}
 recommendedCareer={recommendedCareer}
 />

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { downloadPDF } from "./utility/pdfExport";
 
 function Planner({ goHome, userData, recommendedCareer }) {
 const [goal, setGoal] = useState(
@@ -175,7 +176,25 @@ onChange={(e) => setGoal(e.target.value)}
 สร้างแผน
 </button>
 
-{result && <pre style={styles.result}>{result}</pre>}
+{result && (
+<>
+<div id="planner-report">
+<pre style={styles.result}>{result}</pre>
+</div>
+
+<button
+style={styles.button}
+onClick={() =>
+downloadPDF(
+"planner-report",
+"Planner_Report.pdf"
+)
+}
+>
+ดาวน์โหลด PDF
+</button>
+</>
+)}
 </div>
 );
 }

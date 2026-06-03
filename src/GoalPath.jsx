@@ -1,5 +1,5 @@
-import html2pdf from "html2pdf.js";
 import { useState } from "react";
+import { downloadPDF } from "./utility/pdfExport";
 
 const sections = [
 {
@@ -108,12 +108,7 @@ questions: [
 },
 ];
 
-function GoalPath({ 
-    goHome, 
-    userData,
-setRecommendedCareer,
-goPlanner,
- }) {
+function GoalPath({ goHome, userData, setRecommendedCareer, goPlanner }) {
 const totalQuestions = sections.reduce(
 (sum, section) => sum + section.questions.length,
 0
@@ -144,62 +139,56 @@ const newAnswers = [...answers];
 newAnswers[index] = Number(value);
 setAnswers(newAnswers);
 }
- function downloadPDF() {
-    const element = document.getElementById("goalpath-report");
-    html2pdf()
-    .from(element)
-    .save("goalpath_Report.pdf");
-    }
-    
-function analyze()  {
+
+function analyze() {
 const score = answers.reduce((sum, value) => sum + value, 0);
 
 let career = "Technology Related Career";
 let percent = 75;
 
-let topCareers = [
+let careerList = [
 { name: "Technology Related Career", percent: 75 },
-{ name: "Software Engineer", percent: 72 },
+{ name: "วิศวกรรมซอฟต์แวร์", percent: 72 },
 { name: "Data Scientist", percent: 68 },
 ];
 
 if (score >= 250) {
-career = "Computer Engineer";
+career = "วิศวกรรมคอมพิวเตอร์";
 percent = 92;
 
-topCareers = [
-{ name: "Computer Engineer", percent: 92 },
-{ name: "Software Engineer", percent: 88 },
+careerList = [
+{ name: "วิศวกรรมคอมพิวเตอร์", percent: 92 },
+{ name: "วิศวกรรมซอฟต์แวร์", percent: 88 },
 { name: "Data Scientist", percent: 82 },
 ];
-}
-else if (score >= 210) {
-career = "Software Engineer";
+} else if (score >= 210) {
+career = "วิศวกรรมซอฟต์แวร์";
 percent = 86;
 
-topCareers = [
-{ name: "Software Engineer", percent: 86 },
-{ name: "Computer Engineer", percent: 84 },
+careerList = [
+{ name: "วิศวกรรมซอฟต์แวร์", percent: 86 },
+{ name: "วิศวกรรมคอมพิวเตอร์", percent: 84 },
 { name: "Data Scientist", percent: 79 },
 ];
-}
-else if (score >= 170) {
-career = "Digital Technology";
+} else if (score >= 170) {
+career = "เทคโนโลยีดิจิทัล";
 percent = 78;
 
-topCareers = [
-{ name: "Digital Technology", percent: 78 },
-{ name: "Software Engineer", percent: 75 },
+careerList = [
+{ name: "เทคโนโลยีดิจิทัล", percent: 78 },
+{ name: "วิศวกรรมซอฟต์แวร์", percent: 75 },
 { name: "UX/UI Designer", percent: 70 },
 ];
 }
 
 setCareerResult(career);
 setCareerPercent(percent);
-setTopCareers(topCareers);
+setTopCareers(careerList);
+
 if (typeof setRecommendedCareer === "function") {
-    setRecommendedCareer(career);
+setRecommendedCareer(career);
 }
+
 localStorage.setItem("goalpathCareer", career);
 localStorage.setItem("goalpathPercent", percent);
 localStorage.setItem("goalpathScore", score);
@@ -217,7 +206,7 @@ ${userData.job ? `อาชีพ: ${userData.job}` : ""}
 
 อาชีพ / เส้นทางที่เหมาะสม:
 1. ${career} (${percent}%)
-2. Software Engineer
+2. วิศวกรรมซอฟต์แวร์
 3. Data Scientist
 
 จุดแข็ง:
@@ -274,7 +263,6 @@ return (
 </>
 )}
 </div>
-
 
 {!result && (
 <>
@@ -347,12 +335,11 @@ onClick={() => setStep(step - 1)}
 <div id="goalpath-report">
 <div style={styles.dashboard}>
 <h2>🎯 ผลวิเคราะห์อาชีพ</h2>
+
 <div style={styles.matchBox}>
 <h3>Career Match</h3>
 
-<div style={styles.matchPercent}>
-{careerPercent}%
-</div>
+<div style={styles.matchPercent}>{careerPercent}%</div>
 
 <div style={styles.progressOuter}>
 <div
@@ -362,6 +349,10 @@ width: `${careerPercent}%`,
 }}
 />
 </div>
+
+<p>{careerResult}</p>
+</div>
+
 <div style={styles.rankBox}>
 <h3>🏆 Top Career Match</h3>
 
@@ -370,15 +361,10 @@ width: `${careerPercent}%`,
 <span>
 #{index + 1} {item.name}
 </span>
-
 <strong>{item.percent}%</strong>
 </div>
 ))}
 </div>
-
-<p>{careerResult}</p>
-</div>
-
 
 <div style={styles.infoBox}>
 <h3>⭐ จุดแข็ง</h3>
@@ -407,14 +393,19 @@ width: `${careerPercent}%`,
 <button style={styles.button} onClick={() => setResult("")}>
 กลับไปแก้คำตอบ
 </button>
+
 <button style={styles.button} onClick={goPlanner}>
-    สร้างแผนต่อใน Ai Planner
+สร้างแผนต่อใน AI Planner
 </button>
+
 <button
- style={styles.button}
-  onClick={downloadPDF}
-  > ดาวน์โหลด PDF
-  </button>
+style={styles.button}
+onClick={() =>
+downloadPDF("goalpath-report", "GoalPath_Report.pdf")
+}
+>
+ดาวน์โหลด PDF
+</button>
 </>
 )}
 </div>
@@ -422,49 +413,6 @@ width: `${careerPercent}%`,
 }
 
 const styles = {
-    rankBox: {
-background: "#f8fafc",
-padding: "15px",
-borderRadius: "12px",
-marginBottom: "20px",
-},
-
-rankItem: {
-display: "flex",
-justifyContent: "space-between",
-padding: "10px 0",
-borderBottom: "1px solid #ddd",
-},
-
-    matchBox: {
-background: "#eef2ff",
-padding: "20px",
-borderRadius: "15px",
-marginBottom: "20px",
-textAlign: "center",
-},
-
-matchPercent: {
-fontSize: "48px",
-fontWeight: "bold",
-color: "#4f46e5",
-},
-
-progressOuter: {
-width: "100%",
-height: "20px",
-background: "#dbeafe",
-borderRadius: "999px",
-overflow: "hidden",
-marginTop: "10px",
-marginBottom: "10px",
-},
-
-progressInner: {
-height: "100%",
-background: "#4f46e5",
-},
-
 card: {
 width: "90%",
 maxWidth: "850px",
@@ -510,12 +458,42 @@ dashboard: {
 textAlign: "left",
 marginTop: "20px",
 },
-careerCard: {
+matchBox: {
 background: "#eef2ff",
 padding: "20px",
 borderRadius: "15px",
-textAlign: "center",
 marginBottom: "20px",
+textAlign: "center",
+},
+matchPercent: {
+fontSize: "48px",
+fontWeight: "bold",
+color: "#4f46e5",
+},
+progressOuter: {
+width: "100%",
+height: "20px",
+background: "#dbeafe",
+borderRadius: "999px",
+overflow: "hidden",
+marginTop: "10px",
+marginBottom: "10px",
+},
+progressInner: {
+height: "100%",
+background: "#4f46e5",
+},
+rankBox: {
+background: "#f8fafc",
+padding: "15px",
+borderRadius: "12px",
+marginBottom: "20px",
+},
+rankItem: {
+display: "flex",
+justifyContent: "space-between",
+padding: "10px 0",
+borderBottom: "1px solid #ddd",
 },
 infoBox: {
 background: "#f8fafc",

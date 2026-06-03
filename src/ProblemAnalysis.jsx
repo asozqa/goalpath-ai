@@ -1,5 +1,5 @@
 import { useState } from "react";
-
+import { downloadPDF } from "./utility/pdfExport";
 function ProblemAnalysis({ goHome, userData }) {
 const [problem, setProblem] = useState("");
 const [result, setResult] = useState("");
@@ -82,8 +82,25 @@ onChange={(e) => setProblem(e.target.value)}
 <button style={styles.button} onClick={analyzeProblem}>
 วิเคราะห์ปัญหา
 </button>
+{result && (
+<>
+<div id="planner-report">
+<pre style={styles.result}>{result}</pre>
+</div>
 
-{result && <pre style={styles.result}>{result}</pre>}
+<button
+style={styles.button}
+onClick={() =>
+downloadPDF(
+"planner-report",
+"Planner_Report.pdf"
+)
+}
+>
+ดาวน์โหลด PDF
+</button>
+</>
+)}
 </div>
 );
 }
